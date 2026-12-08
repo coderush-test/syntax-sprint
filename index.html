@@ -26,15 +26,15 @@ button,input,select{font:inherit}.wrap{max-width:980px;margin:auto}.top{display:
 <h2>Ready to play?</h2><p class="sub">Enter your player name and choose a difficulty to begin.</p>
 <div class="field"><label for="playerName">PLAYER NAME</label><input id="playerName" maxlength="18" placeholder="e.g. CodeMaster" autocomplete="nickname"></div>
 <div class="field"><label>SELECT DIFFICULTY</label><div class="difficulty">
-<button class="diff active" data-level="easy"><strong>Easy</strong><small>5 sec / question</small></button>
-<button class="diff" data-level="medium"><strong>Medium</strong><small>8 sec / question</small></button>
-<button class="diff" data-level="hard"><strong>Hard</strong><small>10 sec / question</small></button>
+<button class="diff active" data-level="easy"><strong>Easy</strong><small>15 sec / question</small></button>
+<button class="diff" data-level="medium"><strong>Medium</strong><small>20 sec / question</small></button>
+<button class="diff" data-level="hard"><strong>Hard</strong><small>30 sec / question</small></button>
 </div></div>
 <button class="primary" id="startBtn">START CHALLENGE →</button>
 <p class="how">10 questions per game. Correct answers earn <b>10 points</b>. A quick answer earns a small time bonus. Your best score is saved on this device.</p>
 </section>
 <section class="game" id="game">
-<div class="game-head"><div class="stats"><div class="stat">QUESTION <b id="qCount">1/10</b></div><div class="stat">SCORE <b id="score">0</b></div></div><div class="stat">TIME <b class="timer" id="timer">5s</b></div></div>
+<div class="game-head"><div class="stats"><div class="stat">QUESTION <b id="qCount">1/10</b></div><div class="stat">SCORE <b id="score">0</b></div></div><div class="stat">TIME <b class="timer" id="timer">15s</b></div></div>
 <div class="track"><div id="progress"></div></div>
 <div class="topic" id="topic">PYTHON</div><h2 class="question" id="question">Question goes here</h2><pre class="code" id="code" style="display:none"></pre>
 <div class="options" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div>
@@ -79,8 +79,8 @@ const bank = [
 {topic:"SQL",q:"Which condition checks for missing (NULL) values?",code:"SELECT * FROM users\nWHERE email _____ NULL;",a:["= NULL","IS NULL","== NULL","EQUALS NULL"],c:1,why:"Use IS NULL to test for NULL values in SQL."}
 ];
 const $=id=>document.getElementById(id);
-let level="easy",limit=5,questions=[],index=0,score=0,timeLeft=5,timer=null,locked=false,player="";
-document.querySelectorAll(".diff").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".diff").forEach(x=>x.classList.remove("active"));b.classList.add("active");level=b.dataset.level;limit={easy:5,medium:8,hard:10}[level]}));
+let level="easy",limit=15,questions=[],index=0,score=0,timeLeft=15,timer=null,locked=false,player="";
+document.querySelectorAll(".diff").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".diff").forEach(x=>x.classList.remove("active"));b.classList.add("active");level=b.dataset.level;limit={easy:15,medium:20,hard:30}[level]}));
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function leaders(){try{return JSON.parse(localStorage.getItem("syntaxSprintScores")||"[]")}catch(e){return []}}
 function renderLeaders(){const list=leaders().sort((a,b)=>b.score-a.score).slice(0,5);$("leaderList").innerHTML=list.length?list.map((x,i)=>`<div class="leader-row"><div class="rank">${["🥇","🥈","🥉","4","5"][i]}</div><div class="player"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.level)} difficulty</small></div><div class="points">${x.score}</div></div>`).join(""):'<div class="empty">No scores yet. Be the first!</div>'}
@@ -92,8 +92,4 @@ function updateTimer(){$("timer").textContent=timeLeft+"s";$("timer").classList.
 function answer(choice,button){if(locked)return;locked=true;clearInterval(timer);const q=questions[index];document.querySelectorAll(".option").forEach(b=>b.disabled=true);let earned=0;if(choice.correct){earned=10+Math.ceil(timeLeft/limit*5);score+=earned;button.classList.add("correct");$("feedback").textContent="Correct! "+q.why;$("feedback").classList.add("good");$("earned").textContent=`+${earned} points`; }else{button.classList.add("wrong");const correct=[...document.querySelectorAll(".option")].find(b=>b.querySelector(".letter").nextElementSibling.textContent===q.a[q.c]);if(correct)correct.classList.add("correct");$("feedback").textContent="Not quite. "+q.why;$("feedback").classList.add("bad");$("earned").textContent="+0 points";} $("score").textContent=score;$("nextBtn").disabled=false}
 function timeout(){if(locked)return;locked=true;document.querySelectorAll(".option").forEach(b=>{b.disabled=true;if(b.querySelector(".letter").nextElementSibling.textContent===questions[index].a[questions[index].c])b.classList.add("correct")});$("feedback").textContent="Time's up! "+questions[index].why;$("feedback").classList.add("bad");$("earned").textContent="+0 points";$("nextBtn").disabled=false}
 function next(){if(!locked)return;if(index<9){index++;renderQuestion()}else finish()}
-function finish(){clearInterval(timer);$("progress").style.width="100%";let all=leaders();const old=all.find(x=>x.name.toLowerCase()===player.toLowerCase());if(!old||score>old.score){all=all.filter(x=>x.name.toLowerCase()!==player.toLowerCase());all.push({name:player,score,level});localStorage.setItem("syntaxSprintScores",JSON.stringify(all));}renderLeaders();$("resultEmoji").textContent=score>=120?"🏆":score>=80?"🎉":"💡";$("resultTitle").textContent=score>=120?"Syntax superstar!":score>=80?"Great work!":"Good practice!";$("finalScore").textContent=score+" pts";$("resultText").textContent=`${player}, you answered 10 questions on ${level} difficulty. ${score>=80?"Keep that momentum going!":"Play another round and aim for a new personal best."} Your score is compared with the top players on this device.`;show("result")}
-$("startBtn").addEventListener("click",start);$("nextBtn").addEventListener("click",next);$("againBtn").addEventListener("click",start);$("homeBtn").addEventListener("click",()=>show("setup"));$("playerName").addEventListener("keydown",e=>{if(e.key==="Enter")start()});renderLeaders();
-</script>
-</body>
-</html>
+function finish(){clearInterval(timer);$("progress").style.width="100%";let all=leaders();const old=all.find(x=>x.name.toLowerCase()===player.toLowerCase());if(!old||score>old.score){all=all.filter(x=>x.name.toLowerCase()!==player.toLowerCase());all.push({name:player,score,level});localStorage.setItem("syntaxSprintScores",JSON.stringify(all));}renderLeaders();$("resultEmoji").textContent=score>=120?"🏆":score>=80?"🎉":"💡";$("resultTitle").textContent=score>=120?"Syntax superstar!":score>=80?"Great work!":"Good practice!";$("finalScore").textContent=score+" pts";$("resultText").textContent=`${player}, you answered 10 questions on ${level} difficulty. ${score>=80?"Keep that momentum going!":"Play another round and aim for a new personal best."} Your score is compared with the top pl
